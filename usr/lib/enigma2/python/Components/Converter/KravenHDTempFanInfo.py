@@ -15,12 +15,12 @@
 #  If you think this license infringes any rights,
 #  please contact me at ochzoetna@gmail.com
 
-from Components.config import config
-from Components.Converter.Converter import Converter
+from os.path import exists
+
 from Components.Element import cached
-from enigma import iServiceInformation, iPlayableService
+from Components.Converter.Converter import Converter
 from Components.Converter.Poll import Poll
-from os import path
+
 
 class KravenHDTempFanInfo(Poll, Converter, object):
 	TEMPINFO = 0
@@ -51,32 +51,32 @@ class KravenHDTempFanInfo(Poll, Converter, object):
 	def tempfile(self):
 		systemp = "N/A"
 		try:
-			if path.exists('/proc/stb/sensors/temp0/value'):
+			if exists('/proc/stb/sensors/temp0/value'):
 				f = open('/proc/stb/sensors/temp0/value', 'r')
 				systemp = f.readline()
 				f.close()
-			elif path.exists('/proc/stb/fp/temp_sensor'):
+			elif exists('/proc/stb/fp/temp_sensor'):
 				f = open('/proc/stb/fp/temp_sensor', 'r')
 				systemp = f.readline()
 				f.close()
-			elif path.exists('/proc/stb/sensors/temp/value'):
+			elif exists('/proc/stb/sensors/temp/value'):
 				f = open('/proc/stb/sensors/temp/value', 'r')
 				systemp = f.readline()
 				f.close()
-			elif path.exists('/proc/stb/fp/temp_sensor_avs'):
+			elif exists('/proc/stb/fp/temp_sensor_avs'):
 				f = open('/proc/stb/fp/temp_sensor_avs', 'r')
 				systemp = f.readline()
 				f.close()
-			elif path.exists('/sys/devices/virtual/thermal/thermal_zone0/temp'):
+			elif exists('/sys/devices/virtual/thermal/thermal_zone0/temp'):
 				f = open('/sys/devices/virtual/thermal/thermal_zone0/temp', 'r')
 				systemp = f.readline()
 				systemp = systemp[:-3]
 				f.close()
-			elif path.exists('/proc/stb/power/avs'):
+			elif exists('/proc/stb/power/avs'):
 				f = open('/proc/stb/power/avs', 'r')
 				systemp = f.readline()
 				f.close()
-			elif path.exists('/proc/hisi/msp/pm_cpu'):
+			elif exists('/proc/hisi/msp/pm_cpu'):
 				for line in open('/proc/hisi/msp/pm_cpu').readlines():
 					line = [x.strip() for x in line.strip().split(":")]
 					if line[0] in ("Tsensor"):
@@ -86,15 +86,22 @@ class KravenHDTempFanInfo(Poll, Converter, object):
 		except:
 			pass
 		if systemp != "N/A":
-			if int(systemp.replace('\n', '')) > 2:
-				systemp = systemp[:2]
-			systemp = systemp.replace('\n', '').replace(' ', '') + "°C"
+			try:
+				temperature = int(systemp.replace("\n", ""))
+			except ValueError:
+				# Sensors can briefly return an empty or invalid reading.
+				systemp = "N/A"
+			else:
+				if temperature > 2:
+					systemp = systemp[:2]
+				systemp = systemp.replace("\n", "").replace(" ", "")
+				systemp = f"{systemp}°C"
 		return systemp
 
 	def fanfile(self):
 		faninfo = "N/A"
 		try:
-			if path.exists('/proc/stb/fp/fan_speed'):
+			if exists('/proc/stb/fp/fan_speed'):
 				f = open('/proc/stb/fp/fan_speed', 'r')
 				faninfo = f.readline()
 				f.close()
