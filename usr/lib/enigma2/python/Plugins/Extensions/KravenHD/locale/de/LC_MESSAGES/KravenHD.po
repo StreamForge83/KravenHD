@@ -2401,3 +2401,7 @@ msgstr "Die FAQ benötigen das MPHelp-Plugin (enigma2-plugin-systemplugins-mphel
 #: Plugins/Extensions/KravenHD/KravenHD.py
 msgid "Use the sliders to define your color:"
 msgstr "Legen Sie Ihre Farbe mit den Schiebereglern fest:"
+
+#: KravenHD.py
+msgid "own RGB color"
+msgstr "Eigene RGB-Farbe"

@@ -156,6 +156,8 @@ class KravenHDColorSelection(ConfigListScreen, Screen):
 		self.mylist()
 
 	def save(self):
+		# Read the sliders directly: the delayed list refresh may not have updated newcolor yet.
+		self.newcolor = "%02x%02x%02x" % (int(config.plugins.KravenHD.SelfColorR.value), int(config.plugins.KravenHD.SelfColorG.value), int(config.plugins.KravenHD.SelfColorB.value))
 		self.close(self.newcolor)
 		return
 

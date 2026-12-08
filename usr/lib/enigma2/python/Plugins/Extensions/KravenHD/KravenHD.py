@@ -139,7 +139,7 @@ BackgroundList = [
 	("ffffff", _("white"))
 	]
 
-TextureNames = {"31": "ATV Carbon", "32": "ATV Hex", "33": "ATV Brushed Steel", "34": "ATV Swoosh", "35": "ATV Dots"}  # OpenATV 8.0 style textures
+TextureNames = {"31": "ATV Carbon", "32": "ATV Hex", "33": "ATV Brushed Steel", "34": "ATV Swoosh", "35": "ATV Dots", "36": "Neon Coast", "37": "Aurora", "38": "Graphite", "39": "Midnight", "40": "Deep Teal", "41": "Plum", "42": "Forest", "43": "Espresso", "44": "Slate Blue", "45": "Carbon Black"}  # OpenATV 8.0 style textures
 TextureList = []
 
 for i in range(1, 50):
@@ -2554,6 +2554,51 @@ class KravenHD(ConfigListScreen, Screen):
 			config.plugins.KravenHD.PosterPath.save()
 		self.mylist()
 
+	def openColorList(self):
+		# OK on a color option: list all colors of this option. The own color entry
+		# (at the end) opens the RGB sliders, so there is exactly one way to it.
+		option = self.actListColorSelection
+		ownColor = str(self.actSelfColorSelection.value)[-6:].upper()
+		choices = []
+		selection = 0
+		for value, text in zip(option.getChoices(), option.getDescriptions()):
+			if value == "self":
+				continue
+			if len(value) == 6 and all(c in "0123456789ABCDEFabcdef" for c in value):
+				text = "%s (#%s)" % (text, value.upper())
+			if value == option.value:
+				selection = len(choices)
+			choices.append((text, value))
+		if option.value == "self":
+			selection = len(choices)
+		choices.append(("%s ... (#%s)" % (_("own RGB color"), ownColor), "self"))
+		self.session.openWithCallback(self.ColorListCallBack, ChoiceBox, title=self["config"].getCurrent()[0].strip(), list=choices, selection=selection)
+
+	def ColorListCallBack(self, answer):
+		if not answer:
+			return
+		if answer[1] == "self":
+			self.openColorSliders(self.actSelfColorSelection.value)
+		else:
+			self.actListColorSelection.value = answer[1]
+			self.mylist()
+
+	def openColorSliders(self, color=None):
+		title = _("Use the sliders to define your color:")
+		if color:
+			pass
+		elif self.actListColorSelection.value == "self":
+			color = self.actSelfColorSelection.value
+		elif self.actListColorSelection.value == "none":
+			color = "000000"
+		elif self.actListColorSelection.value == "progress":
+			color = "C3461B"
+		elif self.actListColorSelection.value in ("gradient", "texture") or self.actListColorSelection.value.startswith("texture"):
+			color = self.actSelfColorSelection.value
+		else:
+			color = self.actListColorSelection.value
+		self.session.openWithCallback(self.ColorSelectionCallBack, KravenHDColorSelection, title=title, color=color)
+
 	def keyOK(self):
 		option = self["config"].getCurrent()[1]
 		optionislistcolor=False
@@ -2720,16 +2765,7 @@ class KravenHD(ConfigListScreen, Screen):
 
 		if optionislistcolor:
 			self.actListColorSelection=option
-			title = _("Use the sliders to define your color:")
-			if self.actListColorSelection.value=="self":
-				color = self.actSelfColorSelection.value
-			elif self.actListColorSelection.value=="none":
-				color = "000000"
-			elif self.actListColorSelection.value == "progress":
-				color = "C3461B"
-			else:
-				color = self.actListColorSelection.value
-			self.session.openWithCallback(self.ColorSelectionCallBack, KravenHDColorSelection, title = title, color = color)
+			self.openColorList()
 		elif option == config.plugins.KravenHD.msn_cityname:
 			text = self["config"].getCurrent()[1].value
 			title = _("Enter your location:")

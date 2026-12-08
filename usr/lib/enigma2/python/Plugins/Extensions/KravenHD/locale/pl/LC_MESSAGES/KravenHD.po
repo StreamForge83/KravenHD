@@ -2005,3 +2005,7 @@ msgstr "niedostępne"
 #: Plugins/Extensions/KravenHD/KravenHD.py
 msgid "various"
 msgstr "różne"
+
+#: KravenHD.py
+msgid "own RGB color"
+msgstr "własny kolor RGB"
