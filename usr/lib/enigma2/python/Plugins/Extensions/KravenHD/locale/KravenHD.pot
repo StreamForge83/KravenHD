@@ -2503,3 +2503,7 @@ msgstr ""
 #: Plugins/Extensions/KravenHD/KravenHD.py
 msgid "weather"
 msgstr ""
+
+#: KravenHD.py
+msgid "own RGB color"
+msgstr ""

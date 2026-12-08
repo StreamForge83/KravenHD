@@ -110,7 +110,7 @@ BackgroundList = [
 	("ffffff", _("white"))
 	]
 
-TextureNames = {"31": "ATV Carbon", "32": "ATV Hex", "33": "ATV Brushed Steel", "34": "ATV Swoosh", "35": "ATV Dots"}  # OpenATV 8.0 style textures
+TextureNames = {"31": "ATV Carbon", "32": "ATV Hex", "33": "ATV Brushed Steel", "34": "ATV Swoosh", "35": "ATV Dots", "36": "Neon Coast", "37": "Aurora", "38": "Graphite", "39": "Midnight", "40": "Deep Teal", "41": "Plum", "42": "Forest", "43": "Espresso", "44": "Slate Blue", "45": "Carbon Black"}  # OpenATV 8.0 style textures
 TextureList = []
 
 for i in range(1, 50):
